@@ -1,88 +1,83 @@
 import { Link, useNavigate } from "react-router-dom";
-import useAuth from "../hooks/useAuth.js";
+import { Activity, LayoutDashboard, LogOut, Menu, User } from "lucide-react";
+import useAuth from "../hooks/useAuth.js"; // Aapka auth hook
 
 const Navbar = () => {
-  const { user, logout, isAdmin, isHealthWorker, isLoggedIn } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
-    await logout();
+  const handleLogout = () => {
+    logout();
     navigate("/login");
   };
 
-  const getDashboardLink = () => {
-    if (isAdmin)        return "/admin/dashboard";
-    if (isHealthWorker) return "/worker/dashboard";
-    return "/";
-  };
-
-  const getRoleBadgeColor = () => {
-    if (isAdmin)        return "bg-red-100 text-red-700";
-    if (isHealthWorker) return "bg-green-100 text-green-700";
-    return "bg-blue-100 text-blue-700";
-  };
-
-  const getRoleLabel = () => {
-    if (isAdmin)        return "Admin";
-    if (isHealthWorker) return "Health Worker";
-    return "Public";
-  };
-
   return (
-    <nav className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+    <nav className="bg-white border-b border-gray-100 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-
-          {/* ── Logo ─────────────────────────────────────────────────────── */}
-          <Link to={getDashboardLink()} className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">DM</span>
+        <div className="flex justify-between h-16 items-center">
+          
+          {/* Logo & Brand */}
+          <Link to="/" className="flex items-center space-x-2">
+            <div className="bg-blue-600 p-1.5 rounded-lg">
+              <Activity className="text-white" size={20} />
             </div>
-            <span className="font-bold text-gray-800 text-lg hidden sm:block">
-              Disease Mapping
+            <span className="text-xl font-bold text-gray-900 tracking-tight">
+              Rural<span className="text-blue-600">Health</span>
             </span>
           </Link>
 
-          {/* ── Right Side ───────────────────────────────────────────────── */}
-          <div className="flex items-center gap-3">
-            {isLoggedIn ? (
-              <>
-                {/* Role Badge */}
-                <span className={`text-xs font-semibold px-2 py-1 rounded-full ${getRoleBadgeColor()}`}>
-                  {getRoleLabel()}
-                </span>
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center space-x-8">
+            <Link to="/" className="text-sm font-medium text-gray-600 hover:text-blue-600 transition-colors">
+              Home
+            </Link>
+            
+            {/* Conditional Links based on User Role */}
+            {user?.role === "admin" && (
+              <Link to="/admin/dashboard" className="flex items-center gap-1 text-sm font-medium text-gray-600 hover:text-blue-600">
+                <LayoutDashboard size={16} /> Admin Panel
+              </Link>
+            )}
 
-                {/* User Name */}
-                <span className="text-sm text-gray-700 font-medium hidden sm:block">
-                  {user?.name}
-                </span>
+            {user?.role === "healthworker" && (
+              <Link to="/worker/dashboard" className="text-sm font-medium text-gray-600 hover:text-blue-600">
+                Worker Portal
+              </Link>
+            )}
 
-                {/* Logout Button */}
-                <button
+            {/* Auth Buttons */}
+            {user ? (
+              <div className="flex items-center space-x-4 border-l pl-8 ml-4">
+                <div className="flex items-center space-x-2">
+                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
+                    <User size={16} />
+                  </div>
+                  <span className="text-sm font-semibold text-gray-700">{user.name}</span>
+                </div>
+                <button 
                   onClick={handleLogout}
-                  className="text-sm bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg transition-colors"
+                  className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                  title="Logout"
                 >
-                  Logout
+                  <LogOut size={18} />
                 </button>
-              </>
+              </div>
             ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-                >
-                  Login
+              <div className="flex items-center space-x-3">
+                <Link to="/login" className="text-sm font-medium text-gray-600 hover:text-blue-600 px-3 py-2">
+                  Sign In
                 </Link>
-                <Link
-                  to="/register"
-                  className="text-sm bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg transition-colors"
-                >
-                  Register
+                <Link to="/register" className="bg-blue-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all">
+                  Join Us
                 </Link>
-              </>
+              </div>
             )}
           </div>
 
+          {/* Mobile Menu Icon */}
+          <div className="md:hidden">
+            <Menu className="text-gray-600" />
+          </div>
         </div>
       </div>
     </nav>

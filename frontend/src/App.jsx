@@ -1,10 +1,11 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import useAuth from "./hooks/useAuth.js";
 
-// ── Layout ────────────────────────────────────────────────────────────────────
-import Layout          from "./components/Layout.jsx";
+// ── Layouts ──────────────────────────────────────────────────────────────────
+import Layout          from "./components/Layout.jsx"; // Isme Sidebar logic hai
 import ProtectedRoute  from "./components/ProtectedRoute.jsx";
 import LoadingSpinner  from "./components/LoadingSpinner.jsx";
+import Navbar          from "./components/Navbar.jsx"; // Direct Navbar for Home
 
 // ── Auth Pages ────────────────────────────────────────────────────────────────
 import Login    from "./pages/auth/Login.jsx";
@@ -25,11 +26,10 @@ import CampManagement    from "./pages/healthworker/CampManagement.jsx";
 import ViewFeedback      from "./pages/healthworker/ViewFeedback.jsx";
 
 // ── Public Pages ──────────────────────────────────────────────────────────────
-import PublicHome     from "./pages/public/PublicHome.jsx";
-import VillageDetails from "./pages/public/VillageDetails.jsx";
-import GiveFeedback   from "./pages/public/GiveFeedback.jsx";
+import PublicHome      from "./pages/public/PublicHome.jsx";
+import VillageDetails  from "./pages/public/VillageDetails.jsx";
+import GiveFeedback    from "./pages/public/GiveFeedback.jsx";
 
-// ─────────────────────────────────────────────────────────────────────────────
 const App = () => {
   const { loading } = useAuth();
 
@@ -37,23 +37,18 @@ const App = () => {
 
   return (
     <Routes>
-
-      {/* ── Auth Pages (No Layout — full screen forms) ───────────────────────── */}
+      {/* ── 1. Auth Pages: No Navbar, No Sidebar (Full Screen) ── */}
       <Route path="/login"    element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      {/* ── Public Pages (Layout — Navbar only, no Sidebar) ─────────────────── */}
-      <Route element={<Layout />}>
-        <Route path="/"            element={<PublicHome />} />
-        <Route path="/village/:id" element={<VillageDetails />} />
+      {/* ── 2. Public Pages: Sirf Navbar (No Sidebar) ── */}
+      {/* Isme hum Layout use nahi karenge kyunki Layout sidebar dikhata hai */}
+      <Route path="/" element={<><Navbar /><PublicHome /></>} />
+      <Route path="/village/:id" element={<><Navbar /><VillageDetails /></>} />
 
-        {/* Any logged-in user */}
-        <Route element={<ProtectedRoute />}>
-          <Route path="/feedback/:workerId" element={<GiveFeedback />} />
-        </Route>
-      </Route>
-
-      {/* ── Admin Routes (ProtectedRoute + Layout + Sidebar) ────────────────── */}
+      {/* ── 3. Protected Dashboard Routes: Layout + Sidebar + Navbar ── */}
+      
+      {/* Admin Section */}
       <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
         <Route element={<Layout />}>
           <Route path="/admin/dashboard"     element={<AdminDashboard />} />
@@ -64,7 +59,7 @@ const App = () => {
         </Route>
       </Route>
 
-      {/* ── Health Worker Routes (ProtectedRoute + Layout + Sidebar) ────────── */}
+      {/* Health Worker Section */}
       <Route element={<ProtectedRoute allowedRoles={["healthworker"]} />}>
         <Route element={<Layout />}>
           <Route path="/worker/dashboard" element={<WorkerDashboard />} />
@@ -75,9 +70,15 @@ const App = () => {
         </Route>
       </Route>
 
-      {/* ── 404 ──────────────────────────────────────────────────────────────── */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Shared Protected Route (Feedback) */}
+      <Route element={<ProtectedRoute />}>
+         <Route element={<Layout />}>
+            <Route path="/feedback/:workerId" element={<GiveFeedback />} />
+         </Route>
+      </Route>
 
+      {/* 404 Redirect */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };
